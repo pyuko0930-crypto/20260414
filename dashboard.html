@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>溪頭一日遊 - 即時報名數據儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; }
+        .card-animate { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-animate:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-6xl mx-auto">
+        <!-- 頂部標題區 -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-slate-800 flex items-center">
+                    <span class="bg-emerald-600 text-white p-2.5 rounded-2xl mr-4 shadow-lg shadow-emerald-200">
+                        <i class="fas fa-chart-pie"></i>
+                    </span>
+                    溪頭一日遊管理系統
+                </h1>
+                <p class="text-slate-500 mt-2 font-medium">即時報名統計看板</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="fetchData()" id="refreshBtn" class="bg-white border border-slate-200 px-6 py-3 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 shadow-sm flex items-center transition-all active:scale-95">
+                    <i class="fas fa-sync-alt mr-2" id="syncIcon"></i> 刷新數據
+                </button>
+            </div>
+        </div>
+
+        <!-- 數據統計區 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div class="bg-white p-7 rounded-3xl border border-slate-100 card-animate shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 text-sm font-bold">總報名人數</p>
+                    <span class="bg-blue-50 text-blue-600 p-2 rounded-lg text-xs"><i class="fas fa-users"></i></span>
+                </div>
+                <div class="flex items-end justify-between mt-3">
+                    <h2 class="text-4xl font-black text-slate-800" id="totalCount">0</h2>
+                    <span class="text-emerald-500 text-xs font-black animate-pulse">● LIVE</span>
+                </div>
+            </div>
+            <div class="bg-white p-7 rounded-3xl border border-slate-100 card-animate shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 text-sm font-bold">素食需求</p>
+                    <span class="bg-emerald-50 text-emerald-600 p-2 rounded-lg text-xs"><i class="fas fa-leaf"></i></span>
+                </div>
+                <div class="mt-3">
+                    <h2 class="text-4xl font-black text-slate-800" id="vegCount">0</h2>
+                </div>
+            </div>
+            <div class="bg-white p-7 rounded-3xl border border-slate-100 card-animate shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 text-sm font-bold">攜伴人數</p>
+                    <span class="bg-rose-50 text-rose-600 p-2 rounded-lg text-xs"><i class="fas fa-heart"></i></span>
+                </div>
+                <div class="mt-3">
+                    <h2 class="text-4xl font-black text-slate-800" id="companionCount">0</h2>
+                </div>
+            </div>
+            <div class="bg-white p-7 rounded-3xl border border-slate-100 card-animate shadow-sm">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 text-sm font-bold">最後更新</p>
+                    <span class="bg-slate-50 text-slate-600 p-2 rounded-lg text-xs"><i class="fas fa-clock"></i></span>
+                </div>
+                <div class="mt-3">
+                    <h2 class="text-xl font-black text-slate-600" id="lastUpdate">尚未同步</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- 圖表與動態 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 bg-white p-8 md:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                <h3 class="text-xl font-black text-slate-800 mb-10 flex items-center">
+                    <i class="fas fa-chart-pie mr-3 text-indigo-500"></i> 分佈比例分析
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-full aspect-square max-w-[220px]">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                        <p class="mt-6 font-black text-slate-600">性別比</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-full aspect-square max-w-[220px]">
+                            <canvas id="mealChart"></canvas>
+                        </div>
+                        <p class="mt-6 font-black text-slate-600">飲食比</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                <h3 class="text-xl font-black text-slate-800 mb-8 flex items-center">
+                    <i class="fas fa-bolt mr-3 text-amber-500"></i> 最新報名者
+                </h3>
+                <div id="recentList" class="space-y-5">
+                    <!-- Loading state -->
+                    <div class="animate-pulse flex space-x-4 p-4">
+                        <div class="rounded-full bg-slate-200 h-10 w-10"></div>
+                        <div class="flex-1 space-y-3 py-1">
+                            <div class="h-2 bg-slate-200 rounded"></div>
+                            <div class="h-2 bg-slate-200 rounded w-5/6"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div id="toast" class="fixed bottom-8 right-8 text-white px-8 py-5 rounded-2xl shadow-2xl transition-all translate-y-24 opacity-0 z-[100] flex items-center font-bold">
+        <span id="toastMsg">通知</span>
+    </div>
+
+    <script>
+        // Google Apps Script 「網頁應用程式」URL
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxJk8yyFJWFCuBVCuWkwYnYFjxDmhggGrm7FminmG6wRFSwTYX80XTdXkzu9cwUuXyDYQ/exec';
+
+        let genderChart, mealChart;
+
+        // 核心：讀取數據
+        async function fetchData() {
+            const syncIcon = document.getElementById('syncIcon');
+            syncIcon.classList.add('fa-spin');
+            
+            try {
+                const response = await fetch(scriptURL);
+                const data = await response.json();
+                renderUI(data);
+                document.getElementById('lastUpdate').innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                showToast("數據已成功更新", "bg-emerald-500");
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showToast("無法同步試算表，請確認網路連線", "bg-rose-600");
+            } finally {
+                syncIcon.classList.remove('fa-spin');
+            }
+        }
+
+        function renderUI(data) {
+            document.getElementById('totalCount').innerText = data.total;
+            document.getElementById('vegCount').innerText = data.meal.素;
+            document.getElementById('companionCount').innerText = data.companion.是;
+
+            updateCharts(data);
+
+            const listContainer = document.getElementById('recentList');
+            if (data.recent && data.recent.length > 0) {
+                listContainer.innerHTML = data.recent.map(item => `
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex justify-between items-center hover:bg-white hover:shadow-xl hover:scale-[1.02] transition-all">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center font-black mr-4">
+                                ${item.name.charAt(0)}
+                            </div>
+                            <div>
+                                <p class="font-black text-slate-800">${item.name}</p>
+                                <p class="text-xs text-slate-400 font-bold uppercase tracking-tighter">${item.dept}</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-black text-slate-400 bg-white px-3 py-1.5 rounded-lg shadow-sm border border-slate-100">${item.time}</span>
+                    </div>
+                `).join('');
+            } else {
+                listContainer.innerHTML = '<div class="py-12 text-center text-slate-400 italic font-medium">目前尚無報名記錄</div>';
+            }
+        }
+
+        function updateCharts(data) {
+            const commonOptions = {
+                plugins: { legend: { display: false } },
+                cutout: '75%',
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1500, easing: 'easeOutQuart' }
+            };
+
+            if (genderChart) genderChart.destroy();
+            if (mealChart) mealChart.destroy();
+
+            genderChart = new Chart(document.getElementById('genderChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['男', '女'],
+                    datasets: [{
+                        data: [data.gender.男, data.gender.女],
+                        backgroundColor: ['#6366f1', '#f472b6'],
+                        hoverOffset: 10,
+                        borderRadius: 10
+                    }]
+                },
+                options: commonOptions
+            });
+
+            mealChart = new Chart(document.getElementById('mealChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['葷', '素'],
+                    datasets: [{
+                        data: [data.meal.葷, data.meal.素],
+                        backgroundColor: ['#f59e0b', '#10b981'],
+                        hoverOffset: 10,
+                        borderRadius: 10
+                    }]
+                },
+                options: commonOptions
+            });
+        }
+
+        function showToast(msg, bgColor) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toast.className = `fixed bottom-8 right-8 text-white px-8 py-5 rounded-2xl shadow-2xl transition-all z-[100] flex items-center font-bold ${bgColor}`;
+            toastMsg.innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 4000);
+        }
+
+        // 初始化
+        window.onload = fetchData;
+        // 每 1 分鐘自動背景更新
+        setInterval(fetchData, 60000);
+    </script>
+</body>
+</html>
