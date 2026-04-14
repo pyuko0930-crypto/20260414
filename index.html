@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>員工旅遊 - 溪頭一日遊報名表</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10b981', // 充滿活力的綠色
+                        secondary: '#f59e0b', // 陽光般的橘黃色
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 動態漸層背景動畫 */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animated-bg {
+            background: linear-gradient(-45deg, #FFB75E, #f59e0b, #10b981, #06b6d4);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        /* 毛玻璃效果 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 標題動畫 */
+        .bounce-title {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* 自訂輸入框焦點樣式 */
+        .input-field {
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 隱藏/顯示模態框 */
+        .modal-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen py-10 px-4 text-gray-800 antialiased flex items-center justify-center">
+
+    <main class="max-w-4xl w-full glass-card rounded-3xl overflow-hidden relative">
+        
+        <!-- 頂部橫幅裝飾 -->
+        <div class="h-32 sm:h-48 bg-gradient-to-r from-green-400 to-teal-500 relative overflow-hidden flex items-center justify-center">
+            <i class="fas fa-tree text-white/20 text-8xl absolute -bottom-4 left-4"></i>
+            <i class="fas fa-sun text-white/20 text-8xl absolute -top-4 right-8"></i>
+            <i class="fas fa-bus text-white/20 text-6xl absolute bottom-2 right-1/4"></i>
+            
+            <div class="text-center relative z-10">
+                <span class="bg-yellow-300 text-yellow-900 px-3 py-1 rounded-full text-sm font-bold tracking-wider uppercase mb-2 inline-block shadow-sm">
+                    員工旅遊
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-black text-white tracking-wide text-shadow-md">
+                    🌲 溪頭一日遊 ☀️
+                </h1>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-10">
+            <!-- 活動資訊區塊 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                
+                <div class="bg-green-50 rounded-2xl p-6 border-l-4 border-green-500 shadow-sm transition hover:shadow-md">
+                    <h2 class="text-xl font-bold text-green-800 mb-4 flex items-center">
+                        <i class="fas fa-info-circle mr-2"></i> 活動資訊
+                    </h2>
+                    <ul class="space-y-3 text-gray-700 font-medium">
+                        <li class="flex items-center">
+                            <i class="fas fa-calendar-alt text-green-500 w-6 text-center mr-2"></i>
+                            <span><strong>日期：</strong>115年05月01日 (週五)</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-red-500 w-6 text-center mr-2"></i>
+                            <span><strong>地點：</strong>溪頭自然教育園區</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone-alt text-blue-500 w-6 text-center mr-2"></i>
+                            <span><strong>洽詢：</strong>05-2648000 轉 4258</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-orange-50 rounded-2xl p-6 border-l-4 border-orange-400 shadow-sm transition hover:shadow-md">
+                    <h2 class="text-xl font-bold text-orange-800 mb-4 flex items-center">
+                        <i class="fas fa-route mr-2"></i> 活動行程
+                    </h2>
+                    <div class="relative border-l-2 border-orange-200 ml-3 space-y-4">
+                        <div class="relative pl-6">
+                            <div class="absolute w-4 h-4 bg-orange-400 rounded-full -left-[9px] top-1 shadow"></div>
+                            <p class="font-bold text-orange-900">08:00 <span class="text-gray-700 font-normal ml-2">大廳集合出發 🚌</span></p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-4 h-4 bg-green-400 rounded-full -left-[9px] top-1 shadow"></div>
+                            <p class="font-bold text-green-900">10:00 <span class="text-gray-700 font-normal ml-2">抵達溪頭，吸收芬多精 🌲</span></p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-4 h-4 bg-yellow-400 rounded-full -left-[9px] top-1 shadow"></div>
+                            <p class="font-bold text-yellow-700">12:00 <span class="text-gray-700 font-normal ml-2">美味午餐時光 🍱</span></p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-4 h-4 bg-green-400 rounded-full -left-[9px] top-1 shadow"></div>
+                            <p class="font-bold text-green-900">13:30 <span class="text-gray-700 font-normal ml-2">溪頭園區深度探索 🚶‍♂️</span></p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-4 h-4 bg-blue-400 rounded-full -left-[9px] top-1 shadow"></div>
+                            <p class="font-bold text-blue-900">17:30 <span class="text-gray-700 font-normal ml-2">平安回家 🏠</span></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 分隔線 -->
+            <div class="flex items-center justify-center space-x-4 mb-8">
+                <div class="h-px bg-gray-300 w-1/4"></div>
+                <h2 class="text-2xl font-black text-gray-800 tracking-widest flex items-center">
+                    <i class="fas fa-edit text-primary mr-2"></i> 報 名 表
+                </h2>
+                <div class="h-px bg-gray-300 w-1/4"></div>
+            </div>
+
+            <!-- 報名表單 -->
+            <form id="registrationForm" class="space-y-6">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">姓名 <span class="text-red-500">*</span></label>
+                        <input type="text" name="name" required placeholder="請輸入姓名" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">性別 <span class="text-red-500">*</span></label>
+                        <div class="flex space-x-6 px-2 py-3">
+                            <label class="flex items-center cursor-pointer group">
+                                <input type="radio" name="gender" value="男" required class="w-5 h-5 text-primary focus:ring-primary">
+                                <span class="ml-2 text-gray-700 group-hover:text-primary transition">男</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer group">
+                                <input type="radio" name="gender" value="女" class="w-5 h-5 text-primary focus:ring-primary">
+                                <span class="ml-2 text-gray-700 group-hover:text-primary transition">女</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">出生年月日 <span class="text-red-500">*</span></label>
+                        <input type="date" name="birthday" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">年資 <span class="text-red-500">*</span></label>
+                        <input type="text" name="seniority" required placeholder="例如：3年" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">單位 <span class="text-red-500">*</span></label>
+                    <input type="text" name="department" required placeholder="請輸入所屬單位 / 系所" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">聯絡電話 (家裡)</label>
+                        <input type="tel" name="phoneHome" placeholder="區碼 - 電話號碼" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">聯絡電話 (手機) <span class="text-red-500">*</span></label>
+                        <input type="tel" name="phoneMobile" required placeholder="例如：0912-345-678" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">E-Mail (學校EMAIL) <span class="text-red-500">*</span></label>
+                    <input type="email" name="email" required placeholder="example@school.edu.tw" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white/50">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">是否攜伴？ <span class="text-red-500">*</span></label>
+                        <div class="flex space-x-6">
+                            <label class="flex items-center cursor-pointer group">
+                                <input type="radio" name="companion" value="是" required class="w-5 h-5 text-primary focus:ring-primary">
+                                <span class="ml-2 text-gray-700 group-hover:text-primary transition font-medium">是</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer group">
+                                <input type="radio" name="companion" value="否" class="w-5 h-5 text-primary focus:ring-primary">
+                                <span class="ml-2 text-gray-700 group-hover:text-primary transition font-medium">否</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">用餐習慣 <span class="text-red-500">*</span></label>
+                        <div class="flex space-x-6">
+                            <label class="flex items-center cursor-pointer group">
+                                <input type="radio" name="meal" value="葷" required class="w-5 h-5 text-orange-500 focus:ring-orange-500">
+                                <span class="ml-2 text-gray-700 group-hover:text-orange-500 transition font-medium">葷食 🥩</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer group">
+                                <input type="radio" name="meal" value="素" class="w-5 h-5 text-green-500 focus:ring-green-500">
+                                <span class="ml-2 text-gray-700 group-hover:text-green-500 transition font-medium">素食 🥗</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 提交按鈕 -->
+                <div class="pt-6 text-center">
+                    <button type="submit" id="submitBtn" class="w-full sm:w-auto px-12 py-4 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-bold text-lg rounded-full shadow-lg transform transition hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-green-300 flex items-center justify-center mx-auto">
+                        <i class="fas fa-paper-plane mr-2" id="submitIcon"></i> <span id="submitText">送出報名資料</span>
+                    </button>
+                    <p class="text-sm text-gray-500 mt-4"><i class="fas fa-shield-alt"></i> 您的資料僅供本次活動使用，將妥善保護。</p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- 成功提示 Modal -->
+    <div id="successModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-300 modal-hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full mx-4 shadow-2xl text-center transform scale-95 transition-transform duration-300" id="modalContent">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-check text-4xl text-green-500 bounce-title"></i>
+            </div>
+            <h3 class="text-2xl font-black text-gray-800 mb-2">報名成功！</h3>
+            <p class="text-gray-600 mb-8">我們已收到您的資料，期待在溪頭與您度過愉快的一天！🌲</p>
+            <button onclick="closeModal()" class="w-full py-3 bg-gray-800 hover:bg-gray-900 text-white rounded-xl font-bold transition">
+                好的，我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- 失敗提示 Modal -->
+    <div id="errorModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-300 modal-hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full mx-4 shadow-2xl text-center transform scale-95 transition-transform duration-300" id="errorModalContent">
+            <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-exclamation-triangle text-4xl text-red-500 bounce-title"></i>
+            </div>
+            <h3 class="text-2xl font-black text-gray-800 mb-2">發生錯誤！</h3>
+            <p class="text-gray-600 mb-8" id="errorMessage">資料送出失敗，請檢查網路連線或稍後再試。</p>
+            <button onclick="closeErrorModal()" class="w-full py-3 bg-gray-800 hover:bg-gray-900 text-white rounded-xl font-bold transition">
+                關閉
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 更新為您提供的新 Apps Script 網址
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwPkcB06-HjvaSMYBb-zMSpJl5b-E88l5OG_NzcsBge_FmywhSLeFd5h0Ja7d5wWa6qNw/exec';
+
+        const form = document.getElementById('registrationForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitIcon = document.getElementById('submitIcon');
+        const submitText = document.getElementById('submitText');
+        
+        const modal = document.getElementById('successModal');
+        const modalContent = document.getElementById('modalContent');
+        
+        const errorModal = document.getElementById('errorModal');
+        const errorModalContent = document.getElementById('errorModalContent');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            submitIcon.className = 'fas fa-spinner fa-spin mr-2';
+            submitText.innerText = '資料送出中...';
+
+            const formData = new FormData(form);
+
+            // 使用 no-cors 模式確保請求能成功送達 Google Apps Script
+            fetch(scriptURL, { 
+                method: 'POST', 
+                body: formData,
+                mode: 'no-cors'
+            })
+            .then(() => {
+                // 在 no-cors 模式下，即便成功也無法讀取回傳值，我們直接顯示成功畫面
+                showSuccess();
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                document.getElementById('errorMessage').innerText = '伺服器連線失敗：' + error.message;
+                showError();
+            });
+        });
+
+        function showSuccess() {
+            modal.classList.remove('modal-hidden');
+            modal.classList.add('modal-active');
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+            resetButtonState();
+            form.reset();
+        }
+
+        function showError() {
+            errorModal.classList.remove('modal-hidden');
+            errorModal.classList.add('modal-active');
+            errorModalContent.classList.remove('scale-95');
+            errorModalContent.classList.add('scale-100');
+            resetButtonState();
+        }
+
+        function resetButtonState() {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            submitIcon.className = 'fas fa-paper-plane mr-2';
+            submitText.innerText = '送出報名資料';
+        }
+
+        function closeModal() {
+            modal.classList.remove('modal-active');
+            modal.classList.add('modal-hidden');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeErrorModal() {
+            errorModal.classList.remove('modal-active');
+            errorModal.classList.add('modal-hidden');
+            errorModalContent.classList.remove('scale-100');
+            errorModalContent.classList.add('scale-95');
+        }
+    </script>
+</body>
+</html>
