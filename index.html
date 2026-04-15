@@ -108,7 +108,7 @@
                     <ul class="space-y-3 text-gray-700 font-medium">
                         <li class="flex items-center">
                             <i class="fas fa-calendar-alt text-green-500 w-6 text-center mr-2"></i>
-                            <span><strong>日期：</strong>115年05月01日 (週五)</span>
+                            <span><strong>日期：</strong>115年06月20日</span>
                         </li>
                         <li class="flex items-center">
                             <i class="fas fa-map-marker-alt text-red-500 w-6 text-center mr-2"></i>
@@ -158,6 +158,14 @@
                     <i class="fas fa-edit text-primary mr-2"></i> 報 名 表
                 </h2>
                 <div class="h-px bg-gray-300 w-1/4"></div>
+            </div>
+
+            <!-- 剩餘名額顯示 -->
+            <div class="text-center mb-8">
+                <div id="spotsContainer" class="inline-flex items-center justify-center space-x-2 bg-blue-50 border border-blue-200 px-6 py-3 rounded-full shadow-sm transition-colors">
+                    <i class="fas fa-ticket-alt text-blue-500 text-xl" id="spotsIcon"></i>
+                    <span id="spotsText" class="text-blue-800 font-bold text-lg">限量 50 名，目前剩餘名額：<span id="remainingSpots" class="text-blue-600 text-2xl mx-1">載入中</span> 人</span>
+                </div>
             </div>
 
             <!-- 報名表單 -->
@@ -284,8 +292,9 @@
     </div>
 
     <script>
-        // 更新為您提供的新 Apps Script 網址
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbwPkcB06-HjvaSMYBb-zMSpJl5b-E88l5OG_NzcsBge_FmywhSLeFd5h0Ja7d5wWa6qNw/exec';
+        // 更新為您最新的 Apps Script 網址
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxJk8yyFJWFCuBVCuWkwYnYFjxDmhggGrm7FminmG6wRFSwTYX80XTdXkzu9cwUuXyDYQ/exec';
+        const MAX_SEATS = 50;
 
         const form = document.getElementById('registrationForm');
         const submitBtn = document.getElementById('submitBtn');
@@ -363,6 +372,42 @@
             errorModalContent.classList.remove('scale-100');
             errorModalContent.classList.add('scale-95');
         }
+
+        // 讀取剩餘名額
+        async function fetchRemainingSpots() {
+            try {
+                const response = await fetch(scriptURL);
+                if (!response.ok) throw new Error('網路回應不正確');
+                const data = await response.json();
+                
+                const remaining = MAX_SEATS - (data.total || 0);
+                const spotElement = document.getElementById('remainingSpots');
+                const spotsContainer = document.getElementById('spotsContainer');
+                const spotsText = document.getElementById('spotsText');
+                const spotsIcon = document.getElementById('spotsIcon');
+                
+                if (remaining <= 0) {
+                    spotElement.innerText = "0";
+                    spotElement.classList.replace('text-blue-600', 'text-red-600');
+                    spotsText.classList.replace('text-blue-800', 'text-red-800');
+                    spotsIcon.classList.replace('text-blue-500', 'text-red-500');
+                    spotsContainer.classList.replace('bg-blue-50', 'bg-red-50');
+                    spotsContainer.classList.replace('border-blue-200', 'border-red-200');
+                    
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    document.getElementById('submitText').innerText = "報名已額滿";
+                } else {
+                    spotElement.innerText = remaining;
+                }
+            } catch (error) {
+                console.error('Failed to fetch stats:', error);
+                document.getElementById('remainingSpots').innerText = "--";
+            }
+        }
+
+        // 頁面載入時自動取得剩餘名額
+        window.onload = fetchRemainingSpots;
     </script>
 </body>
 </html>
